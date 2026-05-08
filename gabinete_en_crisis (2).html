@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gabinete en crisis — Chile 1931</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#f5f4f0;min-height:100vh;padding:24px 16px;color:#1a1a18;}
+  .container{max-width:680px;margin:0 auto;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:3px 10px;border-radius:8px;margin-bottom:14px;}
+  .tag-blue{background:#E6F1FB;color:#0C447C;}
+  .tag-amber{background:#FAEEDA;color:#854F0B;}
+  .tag-green{background:#EAF3DE;color:#3B6D11;}
+  .headline{font-size:22px;font-weight:500;color:#1a1a18;margin-bottom:8px;line-height:1.35;}
+  .sub{font-size:14px;color:#5f5e5a;line-height:1.7;margin-bottom:20px;}
+  .context-box{border-left:3px solid #85B7EB;background:#E6F1FB;padding:13px 15px;border-radius:0 10px 10px 0;margin-bottom:20px;}
+  .context-box p{font-size:14px;color:#0C447C;line-height:1.65;}
+  .context-box p strong{font-weight:500;color:#042C53;}
+  .progress-row{display:flex;align-items:center;gap:8px;margin-bottom:20px;}
+  .prog-step{height:4px;flex:1;border-radius:2px;background:#e0dfd8;}
+  .prog-step.done{background:#378ADD;}
+  .prog-step.active{background:#85B7EB;}
+  .step-tag{font-size:11px;font-weight:600;color:#888780;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px;}
+  .scenario-title{font-size:16px;font-weight:500;color:#1a1a18;line-height:1.5;margin-bottom:16px;}
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .opt{background:#fff;border:1px solid #e0dfd8;border-radius:12px;padding:13px 15px;cursor:pointer;transition:border-color .12s,background .12s;display:flex;gap:12px;align-items:flex-start;}
+  .opt:hover{border-color:#c8c7c0;background:#f5f4f0;}
+  .opt.selected{border-color:#85B7EB;background:#E6F1FB;}
+  .opt.selected .opt-letter{background:#378ADD;color:#fff;border-color:#378ADD;}
+  .opt.disabled{cursor:default;}
+  .opt-letter{min-width:26px;height:26px;border-radius:50%;background:#f0ede8;border:1px solid #d3d1c7;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#5f5e5a;flex-shrink:0;margin-top:1px;}
+  .opt-text{font-size:14px;color:#1a1a18;line-height:1.5;}
+  .nav-btn{display:inline-block;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid #d3d1c7;background:#f0ede8;color:#1a1a18;transition:background .12s;margin-top:16px;}
+  .nav-btn:hover{background:#e4e1db;}
+  .nav-btn.primary{background:#E6F1FB;color:#0C447C;border-color:#85B7EB;}
+  .nav-btn.primary:hover{background:#B5D4F4;}
+  .nav-btn:disabled{opacity:.35;cursor:default;}
+  .divider{border:none;border-top:1px solid #e8e6e0;margin:20px 0;}
+  .summary-row{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #e8e6e0;}
+  .summary-row:last-child{border-bottom:none;}
+  .summary-num{min-width:24px;height:24px;border-radius:50%;background:#E6F1FB;color:#0C447C;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+  .summary-content{flex:1;}
+  .summary-situation{font-size:12px;color:#888780;margin-bottom:2px;}
+  .summary-choice{font-size:13px;color:#1a1a18;line-height:1.45;}
+  .reflection-card{background:#FAEEDA;border:1px solid #FAC775;border-radius:12px;padding:16px 18px;margin-bottom:1rem;}
+  .reflection-section{margin-bottom:14px;}
+  .reflection-section:last-child{margin-bottom:0;}
+  .reflection-label{font-size:11px;font-weight:600;color:#854F0B;text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px;}
+  .reflection-q{font-size:14px;color:#633806;line-height:1.6;margin-bottom:8px;}
+  textarea{width:100%;border:1px solid #FAC775;border-radius:8px;padding:9px 11px;font-size:13px;color:#1a1a18;background:#fff8f0;resize:none;min-height:72px;font-family:system-ui,-apple-system,sans-serif;line-height:1.5;}
+  textarea:focus{outline:none;border-color:#EF9F27;}
+  .reveal-row{background:#f5f4f0;border-radius:12px;padding:13px 15px;margin-bottom:10px;}
+  .reveal-badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;margin-bottom:6px;}
+  .badge-blue{background:#E6F1FB;color:#0C447C;}
+  .badge-amber{background:#FAEEDA;color:#854F0B;}
+  .badge-green{background:#EAF3DE;color:#3B6D11;}
+  .reveal-decision{font-size:13px;font-weight:500;color:#1a1a18;margin-bottom:4px;}
+  .reveal-hist{font-size:13px;color:#5f5e5a;line-height:1.55;}
+  .final-q-box{border:1px solid #e0dfd8;border-radius:12px;padding:14px 16px;margin-top:16px;}
+  .final-q-label{font-size:11px;font-weight:600;color:#5f5e5a;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+  .final-q{font-size:14px;color:#1a1a18;line-height:1.6;margin-bottom:8px;padding-left:10px;border-left:2px solid #B5D4F4;}
+  .final-q:last-child{margin-bottom:0;}
+  .card{background:#fff;border:1px solid #e0dfd8;border-radius:12px;padding:1.25rem;margin-bottom:1rem;}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- INTRO -->
+<div class="screen active" id="screen-intro">
+  <div class="card">
+    <span class="tag tag-blue">Cierre de clase · 30 min · Grupos</span>
+    <h1 class="headline">Gabinete en crisis</h1>
+    <p class="sub">Chile, 1931. Acaban de asumir como ministros de Economía. La crisis mundial lo destruyó todo: el precio del salitre se hundió, miles quedaron sin trabajo y el fisco no tiene dinero. El presidente los convocó de urgencia.</p>
+    <div class="context-box">
+      <p><strong>Contexto:</strong> En los últimos dos años, Chile perdió el 50% de sus exportaciones. El desempleo supera el 30% en las ciudades mineras. Los ingresos del Estado cayeron a la mitad. En Europa y Estados Unidos, los gobiernos están respondiendo de formas muy distintas. ¿Qué hará Chile?</p>
+    </div>
+    <p class="sub">Enfrentarán 4 situaciones críticas y deberán elegir una respuesta para cada una. Al final reflexionarán sobre sus decisiones y verán qué decidió Chile realmente.</p>
+    <button class="nav-btn primary" onclick="goTo('screen-1')">Asumir el cargo →</button>
+  </div>
+</div>
+
+<!-- SITUACIÓN 1 -->
+<div class="screen" id="screen-1">
+  <div class="card">
+    <div class="progress-row">
+      <div class="prog-step active"></div><div class="prog-step"></div><div class="prog-step"></div><div class="prog-step"></div>
+    </div>
+    <div class="step-tag">Situación 1 de 4 — Crisis bancaria</div>
+    <div class="scenario-title">Los bancos están quebrando. En los últimos meses, 12 bancos cerraron sus puertas y miles de familias perdieron sus ahorros. El sistema financiero amenaza con colapsar completamente.</div>
+    <div class="options" id="opts-1">
+      <div class="opt" onclick="selectOpt(1,this,'A')"><div class="opt-letter">A</div><div class="opt-text">No intervenir. Los bancos insolventes deben quebrar; eso depura el sistema y los más fuertes sobrevivirán.</div></div>
+      <div class="opt" onclick="selectOpt(1,this,'B')"><div class="opt-letter">B</div><div class="opt-text">El Estado garantiza los depósitos de los ciudadanos y toma el control temporal de los bancos en quiebra para auditarlos.</div></div>
+      <div class="opt" onclick="selectOpt(1,this,'C')"><div class="opt-letter">C</div><div class="opt-text">El Estado inyecta dinero a los bancos para que sigan funcionando, sin imponer condiciones sobre cómo lo usan.</div></div>
+      <div class="opt" onclick="selectOpt(1,this,'D')"><div class="opt-letter">D</div><div class="opt-text">Se fusionan todos los bancos privados en un solo banco nacional administrado completamente por el Estado.</div></div>
+    </div>
+    <button class="nav-btn primary" id="next-1" disabled onclick="goTo('screen-2')">Siguiente situación →</button>
+  </div>
+</div>
+
+<!-- SITUACIÓN 2 -->
+<div class="screen" id="screen-2">
+  <div class="card">
+    <div class="progress-row">
+      <div class="prog-step done"></div><div class="prog-step active"></div><div class="prog-step"></div><div class="prog-step"></div>
+    </div>
+    <div class="step-tag">Situación 2 de 4 — Desempleo masivo</div>
+    <div class="scenario-title">Hay 150.000 cesantes en Santiago y Valparaíso. Las ollas comunes se multiplicaron en todos los barrios populares. El hambre es visible en las calles y la tensión social está al límite.</div>
+    <div class="options" id="opts-2">
+      <div class="opt" onclick="selectOpt(2,this,'A')"><div class="opt-letter">A</div><div class="opt-text">Confiar en que las organizaciones de caridad privada y la Iglesia absorban la crisis social mientras la economía se recupera sola.</div></div>
+      <div class="opt" onclick="selectOpt(2,this,'B')"><div class="opt-letter">B</div><div class="opt-text">El Estado financia directamente obras públicas —caminos, escuelas, canales— y contrata a los cesantes para ejecutarlas.</div></div>
+      <div class="opt" onclick="selectOpt(2,this,'C')"><div class="opt-letter">C</div><div class="opt-text">Se entrega un subsidio mensual en dinero a las familias sin trabajo, financiado con deuda pública.</div></div>
+      <div class="opt" onclick="selectOpt(2,this,'D')"><div class="opt-letter">D</div><div class="opt-text">Se obliga a las empresas privadas que aún operan a contratar un porcentaje mínimo de cesantes, bajo amenaza de multa.</div></div>
+    </div>
+    <button class="nav-btn primary" id="next-2" disabled onclick="goTo('screen-3')">Siguiente situación →</button>
+  </div>
+</div>
+
+<!-- SITUACIÓN 3 -->
+<div class="screen" id="screen-3">
+  <div class="card">
+    <div class="progress-row">
+      <div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step active"></div><div class="prog-step"></div>
+    </div>
+    <div class="step-tag">Situación 3 de 4 — Industria nacional</div>
+    <div class="scenario-title">Chile depende casi totalmente del salitre para financiar al Estado. Ese mercado colapsó. El país no produce casi nada más: importa maquinaria, textiles, alimentos procesados y manufacturas. El fisco está vacío.</div>
+    <div class="options" id="opts-3">
+      <div class="opt" onclick="selectOpt(3,this,'A')"><div class="opt-letter">A</div><div class="opt-text">Mantener el libre comercio y atraer inversión extranjera con exenciones tributarias para que instalen fábricas en Chile.</div></div>
+      <div class="opt" onclick="selectOpt(3,this,'B')"><div class="opt-letter">B</div><div class="opt-text">Crear una corporación estatal que invierta en industrias estratégicas que el sector privado no está dispuesto a financiar.</div></div>
+      <div class="opt" onclick="selectOpt(3,this,'C')"><div class="opt-letter">C</div><div class="opt-text">Poner altos aranceles a los productos importados para que los empresarios chilenos tengan incentivo de producirlos acá.</div></div>
+      <div class="opt" onclick="selectOpt(3,this,'D')"><div class="opt-letter">D</div><div class="opt-text">Vender concesiones de recursos naturales a empresas extranjeras a cambio de inversión inmediata en infraestructura nacional.</div></div>
+    </div>
+    <button class="nav-btn primary" id="next-3" disabled onclick="goTo('screen-4')">Siguiente situación →</button>
+  </div>
+</div>
+
+<!-- SITUACIÓN 4 -->
+<div class="screen" id="screen-4">
+  <div class="card">
+    <div class="progress-row">
+      <div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step active"></div>
+    </div>
+    <div class="step-tag">Situación 4 de 4 — Protección social</div>
+    <div class="scenario-title">Los obreros, empleados y estudiantes exigen que el Estado garantice condiciones mínimas de vida: salud, educación y protección ante el desempleo. Nunca antes el Estado chileno había asumido ese rol de forma sistemática.</div>
+    <div class="options" id="opts-4">
+      <div class="opt" onclick="selectOpt(4,this,'A')"><div class="opt-letter">A</div><div class="opt-text">Rechazar la demanda: esas responsabilidades corresponden a las familias y a la beneficencia privada, no al Estado.</div></div>
+      <div class="opt" onclick="selectOpt(4,this,'B')"><div class="opt-letter">B</div><div class="opt-text">Crear un sistema de seguro social obligatorio: trabajadores y empleadores cotizan mensualmente y el Estado administra los fondos.</div></div>
+      <div class="opt" onclick="selectOpt(4,this,'C')"><div class="opt-letter">C</div><div class="opt-text">El Estado asume el financiamiento total de salud y educación pública, aumentando los impuestos a los sectores más ricos.</div></div>
+      <div class="opt" onclick="selectOpt(4,this,'D')"><div class="opt-letter">D</div><div class="opt-text">Prometer reformas para cuando pase la crisis, pero por ahora usar las fuerzas del orden para contener las protestas.</div></div>
+    </div>
+    <button class="nav-btn primary" id="next-4" disabled onclick="goTo('screen-reflection')">Ver resumen y reflexionar →</button>
+  </div>
+</div>
+
+<!-- REFLEXIÓN -->
+<div class="screen" id="screen-reflection">
+  <div class="card">
+    <span class="tag tag-amber">Reflexión del gabinete</span>
+    <h2 class="headline" style="font-size:18px;margin-bottom:6px;">Las decisiones de su gabinete</h2>
+    <p class="sub">Revisen sus cuatro decisiones y respondan las preguntas en grupo.</p>
+    <div id="summary-list"></div>
+    <div class="divider"></div>
+    <div class="reflection-card">
+      <div class="reflection-section">
+        <div class="reflection-label">Pregunta 1</div>
+        <div class="reflection-q">Mirando sus cuatro decisiones en conjunto: ¿qué rol le dieron al Estado? ¿Más o menos presente que antes de la crisis?</div>
+        <textarea placeholder="Escriban su respuesta aquí..."></textarea>
+      </div>
+      <div class="divider" style="margin:14px 0;border-color:#FAC775;"></div>
+      <div class="reflection-section">
+        <div class="reflection-label">Pregunta 2</div>
+        <div class="reflection-q">¿Qué valor o principio guió principalmente las decisiones de su gabinete? ¿Fue la estabilidad, la justicia social, la equidad, la eficiencia económica, u otra cosa?</div>
+        <textarea placeholder="Escriban su respuesta aquí..."></textarea>
+      </div>
+      <div class="divider" style="margin:14px 0;border-color:#FAC775;"></div>
+      <div class="reflection-section">
+        <div class="reflection-label">Pregunta 3</div>
+        <div class="reflection-q">¿Creen que el Estado chileno actuó con responsabilidad hacia el bienestar de la sociedad al tomar estas decisiones? ¿Y creen que esa responsabilidad le corresponde al Estado o a otros actores?</div>
+        <textarea placeholder="Escriban su respuesta aquí..."></textarea>
+      </div>
+    </div>
+    <button class="nav-btn primary" onclick="goTo('screen-reveal')">Ver qué decidió Chile realmente →</button>
+  </div>
+</div>
+
+<!-- REVEAL -->
+<div class="screen" id="screen-reveal">
+  <div class="card">
+    <span class="tag tag-green">Lo que Chile realmente hizo</span>
+    <h2 class="headline" style="font-size:18px;margin-bottom:6px;">Las decisiones históricas del Estado chileno en los años 30</h2>
+    <p class="sub">Comparen sus decisiones con lo que ocurrió realmente.</p>
+    <div class="reveal-row">
+      <span class="reveal-badge badge-blue">Situación 1 · Banca</span>
+      <div class="reveal-decision">Chile optó por una versión de la opción B.</div>
+      <div class="reveal-hist">El Estado intervino el sistema bancario y reforzó el Banco Central como prestamista de última instancia. La idea era que el Estado debía garantizar la estabilidad financiera, no solo dejar caer el sistema.</div>
+    </div>
+    <div class="reveal-row">
+      <span class="reveal-badge badge-amber">Situación 2 · Desempleo</span>
+      <div class="reveal-decision">Chile optó principalmente por la opción B.</div>
+      <div class="reveal-hist">El gobierno financió obras públicas masivas: caminos, edificios fiscales, obras de riego. Fue la primera vez que el Estado chileno asumía directamente la responsabilidad sobre el empleo.</div>
+    </div>
+    <div class="reveal-row">
+      <span class="reveal-badge badge-green">Situación 3 · Industria</span>
+      <div class="reveal-decision">Chile combinó B y C, culminando en la creación de la CORFO en 1939.</div>
+      <div class="reveal-hist">La Corporación de Fomento de la Producción fue el instrumento clave: una empresa estatal que financió industrias estratégicas como la acería, la electricidad y el petróleo. El Estado se convirtió en motor del desarrollo económico.</div>
+    </div>
+    <div class="reveal-row">
+      <span class="reveal-badge badge-blue">Situación 4 · Protección social</span>
+      <div class="reveal-decision">Chile avanzó gradualmente hacia la opción B.</div>
+      <div class="reveal-hist">La Caja de Seguro Obrero se fue ampliando en este período. El Estado chileno asumió paulatinamente responsabilidades en salud y previsión, aunque de forma más gradual que los Estados de Bienestar europeos.</div>
+    </div>
+    <div class="final-q-box">
+      <div class="final-q-label">Para cerrar</div>
+      <div class="final-q">¿En qué se parecen y en qué se diferencian las decisiones de Chile con las del New Deal o el Estado de Bienestar europeo?</div>
+      <div class="final-q">¿Por qué creen que el Estado chileno amplió su rol precisamente en este momento y no antes?</div>
+    </div>
+    <button class="nav-btn" onclick="resetGame()" style="margin-top:16px;">↺ Reiniciar actividad</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const chosen={};
+const scenarios=[
+  {sit:'Crisis bancaria',opts:['No intervenir. Los bancos insolventes deben quebrar.','El Estado garantiza depósitos y audita los bancos en quiebra.','El Estado inyecta dinero sin imponer condiciones.','Se fusionan todos los bancos en un banco nacional.']},
+  {sit:'Desempleo masivo',opts:['Confiar en la caridad privada y la Iglesia.','El Estado crea empleo mediante obras públicas.','Subsidio mensual en dinero financiado con deuda.','Obligar a empresas privadas a contratar cesantes.']},
+  {sit:'Industria nacional',opts:['Libre comercio y exenciones para inversión extranjera.','Corporación estatal para industrias estratégicas.','Aranceles altos para proteger la industria chilena.','Concesiones de recursos naturales a empresas extranjeras.']},
+  {sit:'Protección social',opts:['Rechazar: corresponde a las familias y la beneficencia.','Seguro social obligatorio con cotizaciones.','Estado financia totalmente salud y educación.','Prometer reformas y contener protestas por ahora.']}
+];
+function selectOpt(scen,el,letter){
+  if(chosen[scen]) return;
+  chosen[scen]=letter;
+  document.querySelectorAll('#opts-'+scen+' .opt').forEach(o=>{o.classList.add('disabled');o.onclick=null;});
+  el.classList.add('selected');
+  document.getElementById('next-'+scen).disabled=false;
+}
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='screen-reflection') buildSummary();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function buildSummary(){
+  const list=document.getElementById('summary-list');
+  list.innerHTML='';
+  [1,2,3,4].forEach(i=>{
+    const letter=chosen[i]||'—';
+    const idx=['A','B','C','D'].indexOf(letter);
+    const text=idx>=0?scenarios[i-1].opts[idx]:'Sin respuesta';
+    list.innerHTML+=`<div class="summary-row"><div class="summary-num">${i}</div><div class="summary-content"><div class="summary-situation">${scenarios[i-1].sit}</div><div class="summary-choice"><strong>${letter}.</strong> ${text}</div></div></div>`;
+  });
+}
+function resetGame(){
+  Object.keys(chosen).forEach(k=>delete chosen[k]);
+  document.querySelectorAll('textarea').forEach(t=>t.value='');
+  goTo('screen-intro');
+}
+</script>
+</body>
+</html>
